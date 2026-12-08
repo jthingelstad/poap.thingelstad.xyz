@@ -38,12 +38,14 @@ const dates =
   drop.end && drop.end !== drop.date
     ? `${drop.date} to ${drop.end}`
     : drop.date;
+// A curve of a handful of mints says no more than the dates below it.
+const SMALL_DROP = 5;
 const timeline = `${yearPath(year(drop.date))}#drop-${drop.id}`;
 ---
 
 <Layout
   title={`${drop.name} — Proof of a Person`}
-  description={`A POAP drop Jamie Thingelstad made: ${drop.name}, ${drop.date}. ${plural(drop.mints, 'token')} minted by ${plural(drop.collectors, 'person', 'people')}.`}
+  description={`A POAP drop Jamie Thingelstad made: ${drop.name}, ${drop.date}. Minted by ${plural(drop.collectors, 'person', 'people')}.`}
   image={rasterUrl(drop.id, 640)}
 >
   <article class="detail">
@@ -64,14 +66,11 @@ const timeline = `${yearPath(year(drop.date))}#drop-${drop.id}`;
       <p class="facts">
         {dates}
         {where && ` · ${where}`}
-        {drop.private && ' · unlisted'}
       </p>
       <div class="totals small">
         <div>
-          <b>{number(drop.mints)}</b>minted
-        </div>
-        <div>
-          <b>{number(drop.collectors)}</b>collectors
+          <b>{number(drop.collectors)}</b>
+          {drop.collectors === 1 ? 'collector' : 'collectors'}
         </div>
         {drop.reserved > 0 && (
           <div>
@@ -123,9 +122,13 @@ const timeline = `${yearPath(year(drop.date))}#drop-${drop.id}`;
   {mints.length > 0 && (
     <section>
       <h2>Mints</h2>
-      <MintCurve date={drop.date} mints={mints} />
+      {mints.length > SMALL_DROP && (
+        <MintCurve date={drop.date} mints={mints} />
+      )}
       <p class="span">
-        First mint {day(drop.first_mint)}, last {day(drop.last_mint)}.
+        {day(drop.first_mint) === day(drop.last_mint)
+          ? `All minted on ${day(drop.first_mint)}.`
+          : `First mint ${day(drop.first_mint)}, last ${day(drop.last_mint)}.`}
       </p>
     </section>
   )}
@@ -133,7 +136,7 @@ const timeline = `${yearPath(year(drop.date))}#drop-${drop.id}`;
   {mints.length > 0 && (
     <section>
       <h2>{plural(mints.length, 'collector')}</h2>
-      <p class="note">In the order they minted. Named as POAP showed them.</p>
+      <p class="note">In the order they minted.</p>
       <ol class="people-list">
         {mints.map((m) => (
           <li>

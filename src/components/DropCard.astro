@@ -2,26 +2,25 @@
 // A drop Jamie made, as a timeline card: the right side.
 import Art from './Art.astro';
 import Kudos from './Kudos.astro';
-import { type Drop, day, dropPath, number, place } from '../lib/data';
+import { type Drop, day, dropPath, place, plural } from '../lib/data';
 interface Props {
   drop: Drop;
 }
 const { drop } = Astro.props;
-const span =
-  drop.first_mint &&
-  (day(drop.first_mint) === day(drop.last_mint)
-    ? `minted ${day(drop.first_mint)}`
-    : `minted ${day(drop.first_mint)} to ${day(drop.last_mint)}`);
+// Every drop has as many collectors as mints, so the count is said once.
+const mintCount = plural(drop.mints, 'mint');
+const span = !drop.first_mint
+  ? mintCount
+  : day(drop.first_mint) === day(drop.last_mint)
+    ? `${mintCount} on ${day(drop.first_mint)}`
+    : `${mintCount}, ${day(drop.first_mint)} to ${day(drop.last_mint)}`;
+const posts = drop.posts.slice(0, 2);
 const description = (drop.description || '').trim();
 const short =
   description.length > 200
     ? `${description.slice(0, 200).replace(/\s+\S*$/, '')} …`
     : description;
-const meta = [
-  place(drop),
-  `${number(drop.mints)} minted by ${number(drop.collectors)}`,
-  span,
-].filter(Boolean);
+const meta = [place(drop), span].filter(Boolean);
 ---
 
 <article class="card issued" id={`drop-${drop.id}`}>
@@ -32,9 +31,9 @@ const meta = [
     </a>
     <span>
       {drop.date} · {meta.join(' · ')}
-      {drop.posts.slice(0, 2).map((post) => (
-        <a class="post" href={post.url}>
-          post
+      {posts.map((post) => (
+        <a class="post" href={post.url} title={post.title}>
+          {posts.length > 1 ? `post ${post.date}` : 'post'}
         </a>
       ))}
     </span>

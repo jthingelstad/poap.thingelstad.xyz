@@ -26,7 +26,9 @@ days.forEach((d, i) => {
 });
 points.push(`${x(end)},${y(mints.length)}`);
 const label = (d: number) =>
-  d === 0 ? 'event' : `${d > 0 ? '+' : ''}${number(d)} days`;
+  d === 0
+    ? 'event'
+    : `${d > 0 ? '+' : ''}${number(d)} ${Math.abs(d) === 1 ? 'day' : 'days'}`;
 const ticks = [start, end];
 if (x(0) - x(start) > 70 && x(end) - x(0) > 70) ticks.splice(1, 0, 0);
 const within = days.filter((d) => d >= -1 && d <= 7).length;
