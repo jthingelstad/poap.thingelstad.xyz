@@ -57,13 +57,13 @@ const chains = tally((t) => chainName[t.chain] || t.chain);
     <h1>Collected</h1>
     <p class="dek">
       {number(tokens.length)} tokens, {number(tokensFromOthers.length)} of them
-      from other people's drops and the rest from Jamie's own. The first was the
+      from other people's drops and the rest from Jamie's own. The first was the{' '}
       <a href={tokenPath(first.id)}>{first.drop.name}</a> on {day(first.minted)}
-      .
+      .{' '}
       {two100 && (
         <>
           The 200th was <a href={tokenPath(two100.id)}>{two100.drop.name}</a> on{' '}
-          {day(two100.minted)}.
+          {day(two100.minted)}.{' '}
         </>
       )}
       The last was <a href={tokenPath(last.id)}>{last.drop.name}</a> on{' '}
