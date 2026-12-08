@@ -30,6 +30,7 @@ const meta = [place(drop), span].filter(Boolean);
       {drop.name}
     </a>
     <span>
+      <em class="side">Issued · </em>
       {drop.date} · {meta.join(' · ')}
       {posts.map((post) => (
         <a class="post" href={post.url} title={post.title}>
