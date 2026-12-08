@@ -5,14 +5,16 @@ interface Props {
   href: string;
   drop: { id: number; artwork: string; animated: boolean; name: string };
   caption?: string;
+  // Shown instead of the drop's full name, e.g. without its series.
+  name?: string;
 }
-const { href, drop, caption } = Astro.props;
+const { href, drop, caption, name = drop.name } = Astro.props;
 ---
 
 <a class="tile" href={href}>
   <Art drop={drop} />
   <span>
-    <b>{drop.name}</b>
+    <b>{name}</b>
     {caption && <small>{caption}</small>}
   </span>
 </a>
