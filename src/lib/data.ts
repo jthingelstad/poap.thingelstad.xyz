@@ -35,6 +35,15 @@ export const dropById = new Map(drops.map((d) => [d.id, d]));
 export const tokenById = new Map(tokens.map((t) => [t.id, t]));
 export const personByAddress = new Map(people.map((p) => [p.address, p]));
 export const seriesBySlug = new Map(series.map((s) => [s.slug, s]));
+// A drop's name where its series is already on screen: "IDS Tower — 612 POAP
+// Challenge" reads "IDS Tower" under the 612 POAP Challenge heading.
+export const nameInSeries = (drop: { name: string; series: string }) => {
+  const label = seriesBySlug.get(drop.series)?.label;
+  const suffix = ` — ${label}`;
+  return label && drop.name.endsWith(suffix)
+    ? drop.name.slice(0, -suffix.length)
+    : drop.name;
+};
 
 // Canonical paths (poap-archive DESIGN.md section 3). Kudos and cross-links
 // depend on these never changing.

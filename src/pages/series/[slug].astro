@@ -13,6 +13,7 @@ import {
   personPath,
   plural,
   series,
+  nameInSeries,
 } from '../../lib/data';
 import { seriesText } from '../../lib/content';
 
@@ -91,6 +92,7 @@ const finishers =
       <Tile
         href={dropPath(drop.id)}
         drop={drop}
+        name={nameInSeries(drop)}
         caption={`${drop.date} · ${number(drop.mints)} minted`}
       />
     ))}
