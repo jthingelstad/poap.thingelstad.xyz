@@ -49,7 +49,7 @@ AWS_PROFILE=cloud-engineer npm run infra:plan
 Read the printed change sets: `poap-certificate` (one ACM certificate), `poap-storage`
 (two private versioned buckets and their policies), `poap-site` (origin access control,
 cache and headers policies, index function, distribution, access log, 5xx alarm),
-`poap-delivery` (two IAM roles for GitHub OIDC). Nothing is executed by `plan`. Then:
+`poap-delivery` (the IAM role GitHub OIDC deploys with; the unused read-only build role was removed 2026-12-24). Nothing is executed by `plan`. Then:
 
 ```sh
 AWS_PROFILE=cloud-engineer npm run infra:apply
