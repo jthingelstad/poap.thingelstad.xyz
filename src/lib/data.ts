@@ -105,8 +105,8 @@ export const tokensFromOthers = tokensByDate.filter((t) => !t.own_drop);
 
 export const years = ['2021', '2022', '2023', '2024', '2025', '2026'];
 
-// The 612 POAP Challenge: 40 drops made on one day and 31 visits collected
-// over a summer. The timeline shows each side as one group.
+// The 612 POAP Challenge: 40 drops (31 places, all made on one day, and nine for
+// the challenge itself) and 31 visits collected over a summer. The timeline shows each side as one group.
 export const is612 = (name: string) => name.includes('612 POAP Challenge');
 
 // Writing, newest first within a year on /writing/; oldest first on the timeline.
