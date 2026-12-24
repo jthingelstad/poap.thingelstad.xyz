@@ -87,7 +87,6 @@ assert.deepEqual(
   [],
 );
 for (const [name, allowed] of [
-  ['BuildRole', ['s3:GetObject']],
   [
     'DeploymentRole',
     [
@@ -108,10 +107,7 @@ for (const [name, allowed] of [
     'sts.amazonaws.com',
   );
   const main = `${SUBJECT}:ref:refs/heads/main`;
-  assert.deepEqual(
-    claim['token.actions.githubusercontent.com:sub'],
-    name === 'BuildRole' ? [main, `${SUBJECT}:pull_request`] : main,
-  );
+  assert.deepEqual(claim['token.actions.githubusercontent.com:sub'], main);
   for (const s of p.Policies[0].PolicyDocument.Statement) {
     // Site deploys may not write published media (tools/delivery-plan.mjs).
     if (name === 'DeploymentRole' && s.Effect === 'Deny') {
@@ -135,5 +131,5 @@ assert.equal(
   `${deployment.stacks.storage}-web-${deployment.account}`,
 );
 console.log(
-  'Private retained/versioned storage, HTTPS/OAC, bounded OIDC roles and write-once media validated.',
+  'Private retained/versioned storage, HTTPS/OAC, a bounded OIDC role and write-once media validated.',
 );

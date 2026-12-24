@@ -156,7 +156,6 @@ const delivery = outputs(
     stacks.delivery,
     'delivery',
     {
-      ArchiveBucket: storage.ArchiveBucket || config.archiveBucket,
       SiteBucket: siteBucket,
       DistributionId: site.DistributionId || 'PENDING',
     },
@@ -175,7 +174,6 @@ if (mode !== 'plan') {
       ? `https://${site.DistributionDomain}/`
       : null,
     certificateArn: cert.CertificateArn || null,
-    buildRoleArn: delivery.BuildRoleArn || null,
     deploymentRoleArn: delivery.DeploymentRoleArn || null,
   };
   await fs.writeFile(
