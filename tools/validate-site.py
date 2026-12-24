@@ -9,7 +9,9 @@ sitemap URL carry a W3C lastmod (tools/content-date.mjs), never in the future, a
 every sitemap URL is a built page.
 """
 
+import base64
 from datetime import datetime, timezone
+import hashlib
 from html.parser import HTMLParser
 import json
 import os
@@ -123,6 +125,32 @@ def sitemap_problems():
     return problems
 
 
+# Scripts a browser runs from the page itself. JSON data blocks are not run.
+INLINE_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S)
+INLINE_HANDLER = re.compile(r"<[^>]+\son[a-z]+=")
+
+
+def policy_problems(rel, html, policy):
+    """The Content-Security-Policy in infra/site.json names each inline script by its
+    hash. A script that changes must change there too, through a change set, before
+    the page is published, or browsers refuse it."""
+    problems = []
+    for attrs, body in INLINE_SCRIPT.findall(html):
+        if re.search(r"\bsrc=", attrs) or "application/" in attrs:
+            continue
+        digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+        if f"'sha256-{digest}'" not in policy:
+            problems.append(
+                f"{rel}: an inline script the Content-Security-Policy does not name; "
+                f"add 'sha256-{digest}' to script-src in infra/site.json and apply it first"
+            )
+    if "<style" in html:
+        problems.append(f"{rel}: a <style> element, which the policy refuses")
+    if INLINE_HANDLER.search(html):
+        problems.append(f"{rel}: an inline event handler, which the policy refuses")
+    return problems
+
+
 def main():
     local = os.environ.get("LOCAL_MEDIA") == "1"
     published = set(json.loads((ROOT / "data/media.json").read_text())["objects"])
@@ -137,10 +165,16 @@ def main():
     problems = llms_problems(llms.read_text()) if llms.exists() else ["no llms.txt"]
     problems += sitemap_problems()
     media_refs = set()
+    policy = json.loads((ROOT / "infra/site.json").read_text())["Resources"]["Headers"][
+        "Properties"
+    ]["ResponseHeadersPolicyConfig"]["SecurityHeadersConfig"]["ContentSecurityPolicy"][
+        "ContentSecurityPolicy"
+    ]
     for page in pages:
         parser = Page()
         parser.feed(page.read_text())
         rel = page.relative_to(DIST).as_posix()
+        problems += policy_problems(rel, page.read_text(), policy)
         for flag, name in (
             (parser.title, "title"),
             (parser.canonical, "canonical"),

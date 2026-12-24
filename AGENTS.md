@@ -51,6 +51,11 @@ read it before changing structure, URLs or data.
   does (plain `npm run validate:site` checks keys against `data/media.json`, and without
   `media/` the `LOCAL_MEDIA=1` form fails every reference). Chromium: `npx playwright install chromium` or
   `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+- The site sends a Content-Security-Policy (`infra/site.json`, 2026-12-24): its own files,
+  Tinylytics, and each inline script by its hash. `npm run validate:site` fails when a
+  built page has an inline script the policy does not name (it prints the hash), a
+  `<style>` element or an inline handler. Apply the new hash with `npm run infra:plan`
+  and `npm run infra:apply` before the page merges, or browsers refuse the script.
 - Infrastructure changes go through reviewed CloudFormation change sets with the
   `cloud-engineer` identity, never through the delivery role. DNS is code: the `poap` CNAME
   and the ACM validation CNAME are records in the `thingelstad.xyz` Route 53 zone stack
