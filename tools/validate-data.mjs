@@ -5,9 +5,42 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { mediaPrefixes } from './delivery-plan.mjs';
 
-const read = async (name) =>
+const readData = async (name) =>
   JSON.parse(await fs.readFile(`data/${name}.json`, 'utf8'));
-export async function validateData() {
+
+// Links in the data go straight into href, so each must be a web address:
+// anything else (javascript:, data:, a bare path) fails the contract. A field
+// may be absent; it may not be some other kind of value.
+const webUrl = /^https?:\/\//;
+function assertWebUrl(value, label) {
+  if (value === null || value === undefined) return;
+  assert.ok(
+    typeof value === 'string' && webUrl.test(value),
+    `${label} is not an http(s) URL: ${JSON.stringify(value)}`,
+  );
+}
+
+async function chapterUrls(dir = 'content/chapters') {
+  const found = [];
+  for (const name of (await fs.readdir(dir)).sort()) {
+    if (!name.endsWith('.md')) continue;
+    const text = await fs.readFile(`${dir}/${name}`, 'utf8');
+    const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+    const url = front.match(/^url:\s*(.*)$/m)?.[1];
+    if (url !== undefined)
+      found.push([
+        `${dir}/${name}`,
+        url.trim().replace(/^(["'])(.*)\1$/, '$2'),
+      ]);
+  }
+  return found;
+}
+
+// `read` and `chapters` are replaceable so a test can hand in broken data.
+export async function validateData({
+  read = readData,
+  chapters = chapterUrls,
+} = {}) {
   const [
     drops,
     tokens,
@@ -50,6 +83,28 @@ export async function validateData() {
   assert.equal(artwork.length, meta.counts.artwork);
   assert.equal(dropIds.size, drops.length, 'drop ids are unique');
   assert.equal(addresses.size, people.length, 'addresses are unique');
+  // An address is a path segment (/people/<address>/).
+  for (const p of people) {
+    assert.match(
+      String(p.address),
+      /^0x[0-9a-f]{40}$/,
+      `person address ${JSON.stringify(p.address)}`,
+    );
+    assertWebUrl(p.avatar, `avatar for ${p.address}`);
+  }
+  for (const d of drops) {
+    assertWebUrl(d.url, `url for drop ${d.id}`);
+    for (const post of d.posts ?? [])
+      assertWebUrl(post.url, `post url for drop ${d.id}`);
+  }
+  for (const t of tokens) {
+    assertWebUrl(t.drop.url, `drop url for token ${t.id}`);
+    assertWebUrl(t.post?.url, `post url for token ${t.id}`);
+  }
+  for (const e of events) assertWebUrl(e.url, `url for event ${e.date}`);
+  for (const w of writing.items) assertWebUrl(w.url, `url for "${w.title}"`);
+  for (const [file, url] of await chapters())
+    assertWebUrl(url, `url in ${file}`);
   for (const d of drops) {
     assert.ok(
       d.series && series.some((s) => s.slug === d.series),
