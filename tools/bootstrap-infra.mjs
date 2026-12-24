@@ -23,6 +23,7 @@ import {
 import { ACMClient, DescribeCertificateCommand } from '@aws-sdk/client-acm';
 import { STSClient, GetCallerIdentityCommand } from '@aws-sdk/client-sts';
 import fs from 'node:fs/promises';
+import { certificateFor } from './infra-parameters.mjs';
 
 const mode = process.argv[2];
 if (!['plan', 'apply', 'attach'].includes(mode))
@@ -128,15 +129,15 @@ const { stacks } = config;
 const cert = outputs(await converge(stacks.certificate, 'certificate'));
 // Keep the distribution's grant on the site bucket once it exists; an empty
 // DistributionId here would cut CloudFront off until the second storage pass.
-const siteExisting = outputs(await stack(stacks.site));
+const siteStack = await stack(stacks.site);
+const siteExisting = outputs(siteStack);
 let storage = outputs(
   await converge(stacks.storage, 'storage', {
     DistributionId: siteExisting.DistributionId || '',
   }),
 );
 const siteBucket = storage.SiteBucket || config.siteBucket;
-const certificateArn =
-  mode === 'attach' ? cert.CertificateArn : siteExisting.CertificateArn || '';
+const certificateArn = certificateFor(mode, cert, siteStack);
 let site = outputs(
   await converge(stacks.site, 'site', {
     SiteBucket: siteBucket,
