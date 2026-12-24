@@ -75,6 +75,10 @@
             "Fn::Sub": "${AWS::StackName}-headers"
           },
           "SecurityHeadersConfig": {
+            "ContentSecurityPolicy": {
+              "ContentSecurityPolicy": "default-src 'none'; script-src 'self' https://tinylytics.app 'sha256-G53cS/vJgRLblH4QhCZcaFr4+8sI2alu0YOf6Y6DRYw=' 'sha256-HBUQNe+N/TqxUb8w1selWtvAAHBNSyRuaCAeLgp/8NQ=' 'sha256-i8T3hjkjTA034sLpmLBfrn9CEll6hyGYjZ7xgB8Z50E=' 'sha256-m6NT0bwciyH4adzH409Og8kgeQHPftG/yTRZBtw86wA=' 'sha256-7y91wbC5Z18us6sWrq5fm5AnLNS3bIChLdA7Ox4I5vU='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://tinylytics.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+              "Override": true
+            },
             "ContentTypeOptions": {
               "Override": true
             },
