@@ -40,6 +40,13 @@ read it before changing structure, URLs or data.
   only, kudos per drop keyed on `/drops/<id>/`. Never send live hits or kudos from QA.
 - **Prose is content.** Chapter titles and quotes, series descriptions and the closing
   essay live in `content/` as Markdown, so a word change never touches code.
+- **Drops marked `private` are unlisted, not private.** In POAP's data `private: true`
+  meant a drop was not listed in POAP's public gallery; its tokens and holders were
+  always public on chain. The 15 such drops Jamie made have public pages here on purpose.
+  Jamie, 2026-10-17: "Private drops aren't really private. Just not publicly shared."
+  Jamie again, 2026-12-24, after a security review raised it: "Private POAPs were not
+  private more unlisted. Those are fine Public on site." Not a finding; do not raise it
+  again.
 - This repo is public. Never commit credentials, `.env` files, or anything from Jamie's
   private POAP notes (kept outside both repos, in `~/Projects/poap-archive-private/` and the
   archive bucket's `private/` prefix).
