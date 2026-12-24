@@ -8,6 +8,7 @@ import {
   type Token,
   day,
   number,
+  plural,
   seriesPath,
   yearPath,
   years,
@@ -56,7 +57,7 @@ const next = years[index + 1];
 
 <Layout
   title={`${y.year}: ${chapter.title} — Proof of a Person`}
-  description={`Jamie Thingelstad's POAP year ${y.year}: ${y.left.length} tokens collected from others, ${y.right.length} drops issued, ${y.mints} mints by other people.`}
+  description={`Jamie Thingelstad's POAP year ${y.year}: ${plural(y.left.length, 'token')} collected from others, ${plural(y.right.length, 'drop')} issued, ${plural(y.mints, 'mint')} by other people.`}
 >
   <nav class="years" aria-label="Years">
     <a href="/timeline/">All years</a>
@@ -78,7 +79,8 @@ const next = years[index + 1];
         <b>{number(y.left.length)}</b> collected from others
       </span>
       <span>
-        <b>{number(y.right.length)}</b> drops issued
+        <b>{number(y.right.length)}</b>{' '}
+        {y.right.length === 1 ? 'drop' : 'drops'} issued
       </span>
       <span>
         <b>{number(y.mints)}</b> mints by <b>{number(y.minters)}</b> people
