@@ -8,7 +8,8 @@
 // Run with the cloud-engineer identity in us-east-1. Order: certificate, storage,
 // site, storage again (the bucket policy needs the distribution id), delivery.
 // Each run rewrites infra/deployment.json from the live stacks and prints the DNS
-// records Jamie adds at Namecheap. Infrastructure changes after bootstrap go
+// records that belong in the thingelstad.xyz Route 53 zone stack
+// (projects-sysadmin config/dns-thingelstad-xyz-stack.yaml). Infrastructure changes after bootstrap go
 // through reviewed change sets, never through the GitHub delivery role.
 import {
   CloudFormationClient,
@@ -184,7 +185,7 @@ if (mode !== 'plan') {
   console.log('Wrote infra/deployment.json');
 }
 
-// DNS records for Namecheap (host values are relative to thingelstad.xyz).
+// DNS records for the zone stack (host values are relative to thingelstad.xyz).
 if (cert.CertificateArn) {
   const { Certificate } = await new ACMClient(settings).send(
     new DescribeCertificateCommand({ CertificateArn: cert.CertificateArn }),

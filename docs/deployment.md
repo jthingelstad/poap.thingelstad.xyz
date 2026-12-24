@@ -70,4 +70,7 @@ compresses them (gzip or brotli) only for clients that send Accept-Encoding.
 | CNAME | `poap`                  | the CloudFront domain in `infra/deployment.json` |
 | CNAME | the ACM validation host | the ACM validation value                         |
 
-Both records are printed by the bootstrap script. DNS changes are made by Jamie.
+Both records are printed by the bootstrap script, and both are code in the
+`thingelstad.xyz` Route 53 zone stack (`config/dns-thingelstad-xyz-stack.yaml` in
+`projects-sysadmin`). A change is a pull request and a deploy of that stack, never a
+console edit. Namecheap is the registrar only.
