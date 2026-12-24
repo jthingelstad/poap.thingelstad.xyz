@@ -271,10 +271,12 @@ const finishers = people.filter((p) => p.finished_612).length;
     </p>
   </section>
 
+  {/* A name in the data must never close the script element: "<" goes out
+       as its JSON escape, which JSON.parse reads back as the same character. */}
   <script
     type="application/json"
     id="graph-data"
-    set:html={JSON.stringify(graph)}
+    set:html={JSON.stringify(graph).replace(/</g, '\\u003c')}
   />
   <script>
     const data = JSON.parse(
