@@ -46,11 +46,16 @@ read it before changing structure, URLs or data.
 - Run `npm run lint`, `npm run format:check`, `npm run check`, `npm test`,
   `npm run validate:infra`, `npm run validate:data`, `npm run build`,
   `LOCAL_MEDIA=1 npm run validate:site` and `LOCAL_MEDIA=1 npm run test:ci-browser`
-  before pushing. Chromium: `npx playwright install chromium` or
+  before pushing. `LOCAL_MEDIA=1` reads artwork from `media/`, which is not in git: run
+  `POAP_ARCHIVE=../poap-archive npm run media:build` once first, or leave it off, as CI
+  does (plain `npm run validate:site` checks keys against `data/media.json`, and without
+  `media/` the `LOCAL_MEDIA=1` form fails every reference). Chromium: `npx playwright install chromium` or
   `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 - Infrastructure changes go through reviewed CloudFormation change sets with the
-  `cloud-engineer` identity, never through the delivery role. DNS changes are made by
-  Jamie. The `poap-site` distribution uses the shared `edge` web ACL (projects-sysadmin
+  `cloud-engineer` identity, never through the delivery role. DNS is code: the `poap` CNAME
+  and the ACM validation CNAME are records in the `thingelstad.xyz` Route 53 zone stack
+  (`config/dns-thingelstad-xyz-stack.yaml` in `projects-sysadmin`), changed by pull
+  request and deploy there, never in a console. The `poap-site` distribution uses the shared `edge` web ACL (projects-sysadmin
   `edge-waf` stack; rules count only until tuned).
 - "POAP KINGS" is a Clash Royale clan, unrelated to the protocol; its tokens are real
   POAPs and appear as such.

@@ -1,5 +1,10 @@
 # Handoff for a local session
 
+**Historical record.** This is the bootstrap checklist from 2026-10-17. Every step in it
+is complete as of the site going live that day, and it is kept as the record of how the
+site was stood up, not as instructions. Some details have changed since. For how the site
+is run now, read [docs/deployment.md](docs/deployment.md).
+
 Written 2026-10-17 by the cloud session that bootstrapped this repository. Everything
 below needs something the cloud session does not have: the `cloud-engineer` AWS identity,
 the Mac's Photos library, or a DNS change (then Jamie at the Namecheap console). Do these in order; each
